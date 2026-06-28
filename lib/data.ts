@@ -71,6 +71,7 @@ export const TERRITORIES: Territory[] = [
   { id: 'paris-11', label: 'Paris 11e', city: 'Paris', lat: 48.8589, lng: 2.3791, zoom: 14 },
   { id: 'lyon-7',   label: 'Lyon 7e',   city: 'Lyon',  lat: 45.7367, lng: 4.8393, zoom: 14 },
   { id: 'marseille-13', label: 'Marseille 13e', city: 'Marseille', lat: 43.3024, lng: 5.4142, zoom: 13 },
+  { id: 'aubenas', label: 'Aubenas', city: 'Aubenas', lat: 44.6194, lng: 4.3917, zoom: 13 },
 ]
 
 export const ARTISTS: Artist[] = [
