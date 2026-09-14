@@ -1,7 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
 import NavBar from '@/components/NavBar'
-import { PlayerProvider } from '@/lib/player-context'
 import { ARTISTS, VENUES } from '@/lib/data'
 import Link from 'next/link'
 import { Heart, MapPin, Calendar } from 'lucide-react'
@@ -123,8 +122,7 @@ export default function AgendaClient() {
   const displayed = ALL_SHOWS.filter(s => liked.includes(s.id))
 
   return (
-    <PlayerProvider>
-      <div style={{ display: 'flex', height: '100dvh', background: 'var(--bg)', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', height: '100dvh', background: 'var(--bg)', overflow: 'hidden' }}>
         <NavBar />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
 
@@ -165,6 +163,5 @@ export default function AgendaClient() {
 
         </div>
       </div>
-    </PlayerProvider>
   )
 }

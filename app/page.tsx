@@ -2,13 +2,14 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import dynamic from 'next/dynamic'
 import { TERRITORIES, TRACKS, VENUES, Venue, getTracksByTerritory } from '@/lib/data'
-import { PlayerProvider } from '@/lib/player-context'
+import { DEPARTMENTS } from '@/lib/departments'
 import NavBar from '@/components/NavBar'
 import TerritoryPanel from '@/components/TerritoryPanel'
 import VenuePopup from '@/components/VenuePopup'
-import Player from '@/components/Player'
 import AddButton from '@/components/AddButton'
 import { useMapData } from '@/lib/useMapData'
+import TerritoryTooltip from '@/components/TerritoryTooltip'
+import FilterBar from '@/components/FilterBar'
 import { Dices, Home as HomeIcon } from 'lucide-react'
 
 const Map = dynamic(() => import('@/components/Map'), { ssr: false })
@@ -16,22 +17,25 @@ const Map = dynamic(() => import('@/components/Map'), { ssr: false })
 function App() {
   const [activeTerritory, setActiveTerritory] = useState<string | null>(null)
   const [activeVenue, setActiveVenue] = useState<Venue | null>(null)
+  const [tooltip, setTooltip] = useState<{ code: string; x: number; y: number } | null>(null)
+  const tooltipTimer = useRef<any>(null)
   const mapRef = useRef<any>(null)
   const { venues: liveVenues } = useMapData()
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
 
-  useEffect(() => {
-    if (!navigator.geolocation) return
-    navigator.geolocation.getCurrentPosition(pos => {
-      const { latitude: lat, longitude: lng } = pos.coords
-      const tryFly = () => {
-        if (mapRef.current) mapRef.current.flyTo({ center: [lng, lat], zoom: 12, duration: 1200 })
-        else setTimeout(tryFly, 200)
-      }
-      tryFly()
-    }, () => {})
+  const toggleGenre = useCallback((genre: string) => {
+    setSelectedGenres(prev => prev.includes(genre) ? prev.filter(g => g !== genre) : [...prev, genre])
   }, [])
 
-  const territory = TERRITORIES.find(t => t.id === activeTerritory) ?? null
+
+  const territory = activeTerritory
+  ? (TERRITORIES.find(t => t.id === activeTerritory) ?? (() => {
+      const code = activeTerritory.replace('dept-', '')
+      const dept = DEPARTMENTS.find(d => d.code === code)
+      if (!dept) return null
+      return { id: activeTerritory, label: dept.name, city: dept.region, lat: dept.lat, lng: dept.lng, zoom: 9 }
+    })())
+  : null
   const territoryTracks = activeTerritory ? getTracksByTerritory(activeTerritory) : []
 
   const handleTerritoryClick = useCallback((id: string) => {
@@ -52,13 +56,13 @@ function App() {
   }, [activeTerritory])
 
   const panelOpen = !!activeTerritory
-  const btnRight = panelOpen ? 334 : 14
+  const btnRight = panelOpen ? 354 : 14
 
   return (
     <div style={{ display: 'flex', height: '100dvh', overflow: 'hidden', background: 'var(--bg)' }}>
       <NavBar />
 
-      <main style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+      <main style={{ flex: 1, position: 'relative', overflow: 'hidden', background: 'var(--bg)' }} >
         <Map
           venues={[...VENUES, ...liveVenues.filter(v => v.lat && v.lng).map(v => ({
             id: v.id, name: v.name, address: v.address, city: v.city,
@@ -72,20 +76,20 @@ function App() {
           onTerritoryClick={handleTerritoryClick}
           onVenueClick={handleVenueClick}
           onMapReady={(map) => { mapRef.current = map }}
+          selectedGenres={selectedGenres}
+          onHover={(code, x, y) => {
+            if (tooltipTimer.current) clearTimeout(tooltipTimer.current)
+            if (!code) {
+              tooltipTimer.current = setTimeout(() => setTooltip(null), 100)
+            } else {
+              tooltipTimer.current = setTimeout(() => setTooltip({ code, x, y }), 80)
+            }
+          }}
         />
 
-        {/* Compteur */}
-        <div style={{
-          position: 'absolute', top: 14, left: 14,
-          background: 'rgba(8,10,15,0.9)', backdropFilter: 'blur(10px)',
-          border: '1px solid var(--border)', borderRadius: 20,
-          padding: '5px 12px', fontSize: 10, color: 'var(--txt-3)',
-          fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
-          display: 'flex', alignItems: 'center', gap: 6, pointerEvents: 'none',
-        }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)', display: 'block', animation: 'pulse 2s ease-in-out infinite' }} />
-          {TRACKS.length} artistes · {TERRITORIES.length} zones · {VENUES.length} salles
-        </div>
+        
+
+        <FilterBar selected={selectedGenres} onToggle={toggleGenre} right={btnRight} />
 
         {/* Bouton dé */}
         <button onClick={handleRandomClick} title="Territoire au hasard" style={{
@@ -94,11 +98,9 @@ function App() {
           width: 36, height: 36, borderRadius: 8,
           background: 'rgba(8,10,15,0.9)', backdropFilter: 'blur(10px)',
           border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--purple-3)', cursor: 'pointer', zIndex: 25,
+          color: '#fff', cursor: 'pointer', zIndex: 25,
         }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--purple)'; e.currentTarget.style.background = 'var(--purple-2)' }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'rgba(8,10,15,0.9)' }}
-        >
+          >
           <Dices size={17} strokeWidth={1.5} />
         </button>
 
@@ -114,27 +116,26 @@ function App() {
           width: 36, height: 36, borderRadius: 8,
           background: 'rgba(8,10,15,0.9)', backdropFilter: 'blur(10px)',
           border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--purple-3)', cursor: 'pointer', zIndex: 25,
+          color: '#fff', cursor: 'pointer', zIndex: 25,
         }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--purple)'; e.currentTarget.style.background = 'var(--purple-2)' }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'rgba(8,10,15,0.9)' }}
-        >
+          >
           <HomeIcon size={17} strokeWidth={1.5} />
         </button>
 
+        {tooltip && <TerritoryTooltip code={tooltip.code} x={tooltip.x} y={tooltip.y} selectedGenres={selectedGenres} />}
+
         {territory && (
-          <TerritoryPanel territory={territory} tracks={territoryTracks} onClose={() => setActiveTerritory(null)} />
+          <TerritoryPanel territory={territory} tracks={territoryTracks} onClose={() => setActiveTerritory(null)} selectedGenres={selectedGenres} />
         )}
         {activeVenue && (
           <VenuePopup venue={activeVenue} onClose={() => setActiveVenue(null)} />
         )}
       </main>
 
-      <Player />
     </div>
   )
 }
 
 export default function Home() {
-  return <PlayerProvider><App /><AddButton /></PlayerProvider>
+  return <><App /><AddButton /></>
 }

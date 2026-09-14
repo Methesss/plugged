@@ -1,19 +1,20 @@
 'use client'
 import { Track, Territory, getArtistsByTerritory } from '@/lib/data'
 import { usePlayer } from '@/lib/player-context'
-import { X, Play, Pause, Radio, MapPin } from 'lucide-react'
+import { X, Play, Pause, Radio, Shuffle, User } from 'lucide-react'
 import Link from 'next/link'
 import { useLiveTracks } from '@/lib/useTerritory'
+import { getGenreColor } from '@/lib/genreColors'
 
-type Props = { territory: Territory; tracks: Track[]; onClose: () => void }
+type Props = { territory: Territory; tracks: Track[]; onClose: () => void; selectedGenres?: string[] }
 
-export default function TerritoryPanel({ territory, tracks: staticTracks, onClose }: Props) {
+export default function TerritoryPanel({ territory, tracks: staticTracks, onClose, selectedGenres = [] }: Props) {
   const { track: activeTrack, isPlaying, play, pause, resume, queue } = usePlayer()
   const artists = getArtistsByTerritory(territory.id)
   const { tracks: liveTracks } = useLiveTracks(territory.id)
   const isThisRadio = queue.length > 0 && queue[0]?.territory_id === territory.id
 
-  const allTracks = [
+  const combinedTracks = [
     ...liveTracks.map(t => ({
       id: t.id, title: t.title, artist_id: t.artist_id, artist_name: t.artist_name,
       genre: t.genre || '', audio_url: t.audio_url, cover_url: t.cover_url,
@@ -23,95 +24,154 @@ export default function TerritoryPanel({ territory, tracks: staticTracks, onClos
     ...staticTracks,
   ]
 
+  const allTracks = selectedGenres.length
+    ? combinedTracks.filter(t => selectedGenres.includes(t.genre))
+    : combinedTracks
+
+  const shuffled = () => [...allTracks].sort(() => Math.random() - 0.5)
+
+  const playRandomTrack = () => {
+    const pool = allTracks.length > 1 && isThisRadio && activeTrack
+      ? allTracks.filter(t => t.id !== activeTrack.id)
+      : allTracks
+    if (!pool.length) return
+    const pick = pool[Math.floor(Math.random() * pool.length)]
+    play(pick, shuffled(), territory.label)
+  }
+
   const toggleRadio = () => {
-    if (!isThisRadio) { if (allTracks.length) play(allTracks[0], allTracks, territory.label); return }
+    if (!isThisRadio) { playRandomTrack(); return }
     isPlaying ? pause() : resume()
   }
 
+  const color = activeTrack ? getGenreColor(activeTrack.genre) : 'var(--txt)'
+
   return (
-    <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: 320, background: 'var(--bg-1)', borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', animation: 'fadeUp 0.2s ease', zIndex: 20 }}>
-      <div style={{ padding: '18px 18px 14px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+    <div style={{
+      position: 'absolute', top: 0, right: 0, bottom: 0, width: 340,
+      background: 'var(--bg-1)',
+      borderLeft: '2px solid var(--txt)',
+      display: 'flex', flexDirection: 'column',
+      animation: 'fadeUp 0.2s ease', zIndex: 20,
+    }}>
+      {/* Header */}
+      <div style={{
+        padding: '0 20px', height: 80,
+        borderBottom: '2px solid var(--txt)',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      }}>
         <div>
-          <div style={{ fontSize: 9, color: 'var(--txt-3)', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 5 }}>Territoire</div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--txt)', letterSpacing: '-0.02em' }}>{territory.label}</div>
-          <div style={{ fontSize: 11, color: 'var(--txt-2)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
-            <MapPin size={10} strokeWidth={1.5} />
-            {allTracks.length} son{allTracks.length !== 1 ? 's' : ''} · Radio 24/7
+          <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', color: 'var(--txt-3)', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 4 }}>
+            // TERRITOIRE
+          </div>
+          <div style={{ fontSize: 32, fontFamily: 'var(--font-display)', color: 'var(--txt)', letterSpacing: '0.04em', lineHeight: 1 }}>
+            {territory.label.toUpperCase()}
           </div>
         </div>
-        <button onClick={onClose} style={{ width: 28, height: 28, borderRadius: 6, background: 'var(--bg-2)', border: '1px solid var(--border)', color: 'var(--txt-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-          <X size={13} strokeWidth={1.5} />
+        <button onClick={onClose} style={{
+          width: 32, height: 32, background: 'transparent',
+          border: '2px solid var(--txt)', cursor: 'pointer',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color: 'var(--txt)',
+        }}>
+          <X size={14} strokeWidth={2} />
         </button>
       </div>
 
-      <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border)' }}>
-        <button onClick={toggleRadio} style={{ width: '100%', padding: '11px 16px', background: isThisRadio && isPlaying ? 'var(--green)' : 'var(--purple)', border: 'none', borderRadius: 8, color: isThisRadio && isPlaying ? '#080A0F' : 'white', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          {isThisRadio && isPlaying ? <><Pause size={14} strokeWidth={2} />Pause</> : <><Radio size={14} strokeWidth={1.5} />{isThisRadio ? 'Reprendre' : `Radio ${territory.label}`}</>}
-        </button>
-        {isThisRadio && isPlaying && activeTrack && (
-          <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', background: 'var(--bg-2)', borderLeft: '2px solid var(--purple)', borderRadius: '0 6px 6px 0' }}>
-            <div style={{ display: 'flex', gap: 2, alignItems: 'flex-end', height: 12 }}>
-              {[1,2,3].map(i => <span key={i} style={{ width: 2, borderRadius: 1, background: 'var(--purple)', display: 'block', animation: `eq${i} 0.8s ease-in-out infinite`, animationDelay: `${(i-1)*0.15}s` }} />)}
+      {/* Bouton Radio aveugle */}
+      <div style={{ borderBottom: '1px solid var(--border)' }}>
+        <button onClick={toggleRadio} style={{
+          width: '100%', padding: '40px 20px',
+          background: isThisRadio && isPlaying ? 'var(--txt)' : 'transparent',
+          border: 'none', borderBottom: '1px solid var(--border)',
+          cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16,
+          transition: 'background 0.15s',
+        }}>
+          <div style={{
+            width: 64, height: 64, borderRadius: '50%', border: `2px solid ${isThisRadio && isPlaying ? 'var(--bg)' : 'var(--txt)'}`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            animation: !isThisRadio || !isPlaying ? 'radioPulse 1.8s ease-in-out infinite' : 'none',
+          }}>
+            {isThisRadio && isPlaying
+              ? <Pause size={24} strokeWidth={2} color="var(--bg)" />
+              : <Radio size={24} strokeWidth={2} color="var(--txt)" />
+            }
+          </div>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: 16, fontFamily: 'var(--font-display)', letterSpacing: '0.05em', color: isThisRadio && isPlaying ? 'var(--bg)' : 'var(--txt)', textTransform: 'uppercase'}}>
+              {isThisRadio ? 'EN COURS' : `RADIO ${territory.label.toUpperCase()}`}
             </div>
-            <span style={{ fontSize: 11, color: 'var(--purple-3)', fontWeight: 600 }}>{activeTrack.artist_name} — {activeTrack.title}</span>
+            {!isThisRadio && (
+              <div style={{ fontSize: 9, color: 'var(--txt-3)', marginTop: 4, fontFamily: 'var(--font-mono)', letterSpacing: '0.05em' }}>
+                ÉCOUTE AVEUGLE — LANCE UN ARTISTE AU HASARD
+              </div>
+            )}
+          </div>
+        </button>
+      </div>
+
+      {/* Contenu : rien avant le play, l'artiste en cours seulement après */}
+      <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 0, display: 'flex', flexDirection: 'column' }}>
+        {!isThisRadio || !activeTrack ? null : (
+          <div style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ width: 3, background: color, height: 20 }} />
+            <div>
+              <div style={{ fontSize: 8, fontFamily: 'var(--font-mono)', color: 'var(--txt-3)', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 8 }}>
+                // ARTISTE RÉVÉLÉ
+              </div>
+              <div style={{ fontSize: 24, fontFamily: 'var(--font-display)', color: 'var(--txt)', letterSpacing: '0.03em', lineHeight: 1.1 }}>
+                {activeTrack.artist_name}
+              </div>
+              <div style={{ fontSize: 12, fontFamily: 'var(--font-mono)', color: 'var(--txt-3)', marginTop: 6 }}>
+                {activeTrack.title}
+              </div>
+              <div style={{ fontSize: 8, padding: '2px 6px', border: `1px solid ${color}`, color, fontFamily: 'var(--font-mono)', letterSpacing: '0.08em', display: 'inline-block', marginTop: 10 }}>
+                {activeTrack.genre || 'MUSIC'}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button onClick={() => (isPlaying ? pause() : resume())} style={{
+                flex: 1, padding: '10px 0', background: 'transparent', border: '2px solid var(--txt)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                cursor: 'pointer', color: 'var(--txt)', fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase',
+              }}>
+                {isPlaying ? <Pause size={13} strokeWidth={2} /> : <Play size={13} strokeWidth={2} />}
+                {isPlaying ? 'PAUSE' : 'PLAY'}
+              </button>
+              <button onClick={playRandomTrack} style={{
+                flex: 1, padding: '10px 0', background: 'transparent', border: '2px solid var(--txt)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                cursor: 'pointer', color: 'var(--txt)', fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase',
+              }}>
+                <Shuffle size={13} strokeWidth={2} />
+                SUIVANT
+              </button>
+            </div>
+
+            <Link href={`/artist/${activeTrack.artist_id}`} style={{
+              padding: '10px 0', background: 'var(--txt)', border: '2px solid var(--txt)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              cursor: 'pointer', color: 'var(--bg)', fontFamily: 'var(--font-mono)', fontSize: 10,
+              letterSpacing: '0.1em', textTransform: 'uppercase', textDecoration: 'none',
+            }}>
+              <User size={13} strokeWidth={2} />
+              VOIR LE PROFIL
+            </Link>
           </div>
         )}
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80 }}>
-        <div style={{ padding: '10px 18px 6px', fontSize: 9, color: 'var(--txt-3)', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-          Artistes du territoire
+      {/* Stats en bas */}
+      <div style={{ display: 'flex', borderTop: '2px solid var(--txt)', marginBottom: 80 }}>
+        <div style={{ flex: 1, padding: '10px 20px', borderRight: '1px solid var(--border)' }}>
+          <div style={{ fontSize: 20, fontFamily: 'var(--font-display)', color: 'var(--txt)', letterSpacing: '0.04em' }}>{allTracks.length}</div>
+          <div style={{ fontSize: 8, fontFamily: 'var(--font-mono)', color: 'var(--txt-3)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>SONS</div>
         </div>
-
-        {/* Live tracks */}
-        {liveTracks.map(t => {
-          const isActive = activeTrack?.id === t.id
-          const playing = isActive && isPlaying
-          const converted = allTracks.find(at => at.id === t.id)!
-          return (
-            <div key={t.id} style={{ borderBottom: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 18px' }}>
-                <button onClick={() => converted && (isActive ? (isPlaying ? pause() : resume()) : play(converted, allTracks, territory.label))}
-                  style={{ width: 38, height: 38, borderRadius: 6, flexShrink: 0, background: isActive ? 'rgba(139,111,245,0.15)' : 'var(--bg-2)', border: `1px solid ${isActive ? 'var(--purple)' : 'var(--border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: isActive ? 'var(--purple-3)' : 'var(--txt-3)' }}>
-                  {playing ? <Pause size={13} strokeWidth={2} /> : <Play size={13} strokeWidth={1.5} />}
-                </button>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: isActive ? 'var(--purple-3)' : 'var(--txt)', letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</div>
-                  <div style={{ fontSize: 10, color: 'var(--txt-3)', marginTop: 2, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{t.artist_name} · {t.genre || 'Musique'}</div>
-                </div>
-              </div>
-            </div>
-          )
-        })}
-
-        {/* Artistes statiques */}
-        {artists.map(artist => {
-          const t = staticTracks.find(tr => tr.artist_id === artist.id)
-          const isActive = t && activeTrack?.id === t.id
-          const playing = isActive && isPlaying
-          return (
-            <div key={artist.id} style={{ borderBottom: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 18px' }}>
-                <button onClick={() => t && (isActive ? (isPlaying ? pause() : resume()) : play(t, allTracks, territory.label))}
-                  style={{ width: 38, height: 38, borderRadius: 6, flexShrink: 0, background: isActive ? 'rgba(139,111,245,0.15)' : 'var(--bg-2)', border: `1px solid ${isActive ? 'var(--purple)' : 'var(--border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: isActive ? 'var(--purple-3)' : 'var(--txt-3)' }}>
-                  {playing ? <Pause size={13} strokeWidth={2} /> : <Play size={13} strokeWidth={1.5} />}
-                </button>
-                <Link href={`/artist/${artist.id}`} style={{ flex: 1, minWidth: 0, textDecoration: 'none' }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: isActive ? 'var(--purple-3)' : 'var(--txt)', letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{artist.name}</div>
-                  <div style={{ fontSize: 10, color: 'var(--txt-3)', marginTop: 2, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{artist.genre}</div>
-                </Link>
-                <Link href={`/artist/${artist.id}`} style={{ color: 'var(--txt-3)', textDecoration: 'none', fontSize: 18, lineHeight: 1 }}>›</Link>
-              </div>
-            </div>
-          )
-        })}
-
-        {allTracks.length === 0 && (
-          <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--txt-3)', fontSize: 13, lineHeight: 1.6 }}>
-            Aucun artiste dans ce territoire.<br />
-            <span style={{ fontSize: 11 }}>Sois le premier à ajouter ta musique.</span>
-          </div>
-        )}
+        <div style={{ flex: 1, padding: '10px 20px' }}>
+          <div style={{ fontSize: 20, fontFamily: 'var(--font-display)', color: 'var(--txt)', letterSpacing: '0.04em' }}>{artists.length + liveTracks.length}</div>
+          <div style={{ fontSize: 8, fontFamily: 'var(--font-mono)', color: 'var(--txt-3)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>ARTISTES</div>
+        </div>
       </div>
     </div>
   )

@@ -1,13 +1,12 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Map, Calendar, User, Settings } from 'lucide-react'
 
 const NAV_ITEMS = [
-  { href: '/', icon: Map, label: 'Carte' },
-  { href: '/agenda', icon: Calendar, label: 'Agenda' },
-  { href: '/profil', icon: User, label: 'Profil' },
-  { href: '/reglages', icon: Settings, label: 'Réglages' },
+  { href: '/', label: 'CARTE' },
+  { href: '/agenda', label: 'AGENDA' },
+  { href: '/profil', label: 'PROFIL' },
+  { href: '/reglages', label: 'RÉGL.' },
 ]
 
 export default function NavBar() {
@@ -15,53 +14,85 @@ export default function NavBar() {
 
   return (
     <>
-      {/* DESKTOP — sidebar gauche */}
-      <nav style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        width: 100, minWidth: 100, height: '100%',
-        background: 'var(--bg-1)', borderRight: '1px solid var(--border)',
-        padding: '20px 0', gap: 8, zIndex: 50,
-      }} className="desktop-nav">
+      {/* DESKTOP — colonne gauche brutaliste */}
+      <nav className="desktop-nav" style={{
+        display: 'flex', flexDirection: 'column',
+        width: 80, minWidth: 80, height: '100%',
+        background: 'var(--bg-1)',
+        borderRight: '2px solid var(--txt)',
+        padding: '0',
+      }}>
         {/* Logo */}
-        <Link href="/" style={{ marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <img src="/logo.svg" alt="Plugged" style={{ width: 44, height: 44, objectFit: 'contain' }} />
+        <Link href="/" style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          height: 80, borderBottom: '2px solid var(--txt)',
+          textDecoration: 'none',
+        }}>
+          <img src="/logo.svg" alt="Plugged" style={{ width: 36, height: 36, objectFit: 'contain', filter: 'invert(1) brightness(0)' }} />
         </Link>
 
-        {NAV_ITEMS.map(({ href, icon: Icon, label }) => {
-          const active = path === href
-          return (
-            <Link key={href} href={href} title={label} style={{
-              width: 54, height: 54, borderRadius: 12,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: active ? 'var(--purple-2)' : 'transparent',
-              border: `1px solid ${active ? 'var(--purple)' : 'transparent'}`,
-              color: active ? 'var(--purple-3)' : 'var(--txt-3)',
-              textDecoration: 'none', transition: 'all 0.15s',
-            }}>
-              <Icon size={22} strokeWidth={active ? 2 : 1.5} />
-            </Link>
-          )
-        })}
+        {/* Nav items — labels verticaux */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          {NAV_ITEMS.map(({ href, label }) => {
+            const active = path === href
+            return (
+              <Link key={href} href={href} style={{
+                flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                textDecoration: 'none',
+                borderBottom: '1px solid var(--border)',
+                background: active ? 'var(--txt)' : 'transparent',
+                transition: 'background 0.1s',
+              }}>
+                <span style={{
+                  fontSize: 9,
+                  fontFamily: 'var(--font-mono)',
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  color: active ? 'var(--bg)' : 'var(--txt-3)',
+                  writingMode: 'vertical-rl',
+                  textOrientation: 'mixed',
+                  transform: 'rotate(180deg)',
+                  textTransform: 'uppercase',
+                }}>
+                  {label}
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+
+        {/* Version en bas */}
+        <div style={{
+          height: 40, borderTop: '2px solid var(--txt)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <span style={{ fontSize: 8, fontFamily: 'var(--font-mono)', color: 'var(--txt-3)', letterSpacing: '0.1em' }}>V.01</span>
+        </div>
       </nav>
 
       {/* MOBILE — barre en bas */}
-      <nav style={{
+      <nav className="mobile-nav" style={{
         position: 'fixed', bottom: 0, left: 0, right: 0,
-        height: 'var(--nav-h)', background: 'rgba(8,10,15,0.95)',
-        backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-around',
-        zIndex: 50, paddingBottom: 'env(safe-area-inset-bottom)',
-      }} className="mobile-nav">
-        {NAV_ITEMS.map(({ href, icon: Icon, label }) => {
+        height: 'var(--nav-h)',
+        background: 'var(--bg-1)',
+        borderTop: '2px solid var(--txt)',
+        display: 'flex', alignItems: 'stretch',
+        zIndex: 50,
+      }}>
+        {NAV_ITEMS.map(({ href, label }, i) => {
           const active = path === href
           return (
             <Link key={href} href={href} style={{
-              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
-              textDecoration: 'none', padding: '6px 16px',
-              color: active ? 'var(--purple-3)' : 'var(--txt-3)',
+              flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              textDecoration: 'none',
+              background: active ? 'var(--txt)' : 'transparent',
+              borderRight: i < NAV_ITEMS.length - 1 ? '1px solid var(--border)' : 'none',
             }}>
-              <Icon size={22} strokeWidth={active ? 2 : 1.5} />
-              <span style={{ fontSize: 9, fontWeight: active ? 600 : 400, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+              <span style={{
+                fontSize: 9, fontFamily: 'var(--font-mono)', fontWeight: 700,
+                letterSpacing: '0.1em', textTransform: 'uppercase',
+                color: active ? 'var(--bg)' : 'var(--txt-3)',
+              }}>
                 {label}
               </span>
             </Link>

@@ -1,11 +1,13 @@
 'use client'
 import { useState, useRef } from 'react'
 import { useAuth } from '@/lib/useAuth'
+import { usePlayer } from '@/lib/player-context'
 import { supabase } from '@/lib/supabase'
 import { Plus, X, Upload, Music, Calendar } from 'lucide-react'
 
 export default function AddButton() {
   const { user, profile } = useAuth()
+  const { track } = usePlayer()
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -58,23 +60,24 @@ export default function AddButton() {
       <style>{`
         .add-btn-fixed {
           position: fixed;
-          bottom: 24px;
-          left: 24px;
-          width: 56px;
-          height: 56px;
+          bottom: ${track ? 'calc(var(--player-h) + 20px)' : '24px'};
+          left: calc(80px + 20px);
+          width: 52px;
+          height: 52px;
           border-radius: 50%;
-          background: var(--purple);
-          border: none;
-          color: white;
+          background: var(--txt);
+          border: 2px solid var(--txt);
+          color: var(--bg);
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
           z-index: 60;
-          box-shadow: 0 4px 24px rgba(139,111,245,0.5);
+          box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+          transition: bottom 0.2s ease;
         }
         @media (max-width: 767px) {
-          .add-btn-fixed { bottom: 72px !important; left: 16px !important; }
+          .add-btn-fixed { bottom: ${track ? 'calc(var(--player-h) + var(--nav-h) + 16px)' : 'calc(var(--nav-h) + 16px)'} !important; left: 16px !important; }
         }
       `}</style>
 
@@ -109,7 +112,7 @@ export default function AddButton() {
                 <div style={{ fontSize: 12, color: 'var(--txt-3)', marginTop: 6 }}>
                   {profile.type === 'artiste' ? 'Ta musique est maintenant dans la radio de ton territoire.' : "L'événement apparaît sur ton profil."}
                 </div>
-                <button onClick={() => { setOpen(false); reset() }} style={{ marginTop: 16, padding: '9px 20px', background: 'var(--purple)', border: 'none', borderRadius: 8, color: 'white', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font)', cursor: 'pointer' }}>Fermer</button>
+                <button onClick={() => { setOpen(false); reset() }} style={{ marginTop: 16, padding: '9px 20px', background: 'var(--txt)', border: 'none', borderRadius: 8, color: 'white', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font)', cursor: 'pointer' }}>Fermer</button>
               </div>
             ) : profile.type === 'artiste' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -126,7 +129,7 @@ export default function AddButton() {
                 </div>
                 <div style={{ fontSize: 10, color: 'var(--txt-3)', padding: '8px 10px', background: 'var(--bg-2)', borderRadius: 7, lineHeight: 1.6 }}>Tu n'as droit qu'à un seul son. Uploader un nouveau son remplacera l'ancien.</div>
                 {error && <div style={{ fontSize: 12, color: 'var(--red)', padding: '8px 12px', background: 'rgba(255,77,106,0.08)', border: '1px solid rgba(255,77,106,0.2)', borderRadius: 7 }}>{error}</div>}
-                <button onClick={handleUploadTrack} disabled={loading} style={{ padding: '12px', background: 'var(--purple)', border: 'none', borderRadius: 9, color: 'white', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font)', cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <button onClick={handleUploadTrack} disabled={loading} style={{ padding: '12px', background: 'var(--txt)', border: 'none', borderRadius: 9, color: 'white', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font)', cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {loading ? <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.7s linear infinite', display: 'block' }} /> : 'Publier mon son'}
                 </button>
               </div>
@@ -147,7 +150,7 @@ export default function AddButton() {
                   onFocus={e => e.currentTarget.style.borderColor = 'var(--purple)'}
                   onBlur={e => e.currentTarget.style.borderColor = 'var(--border)'} />
                 {error && <div style={{ fontSize: 12, color: 'var(--red)', padding: '8px 12px', background: 'rgba(255,77,106,0.08)', border: '1px solid rgba(255,77,106,0.2)', borderRadius: 7 }}>{error}</div>}
-                <button onClick={handleAddShow} disabled={loading} style={{ padding: '12px', background: 'var(--purple)', border: 'none', borderRadius: 9, color: 'white', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font)', cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <button onClick={handleAddShow} disabled={loading} style={{ padding: '12px', background: 'var(--txt)', border: 'none', borderRadius: 9, color: 'white', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font)', cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   {loading ? <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.7s linear infinite', display: 'block' }} /> : <><Calendar size={14} strokeWidth={2} />Ajouter la date</>}
                 </button>
               </div>

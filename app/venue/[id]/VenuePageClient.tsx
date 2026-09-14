@@ -1,9 +1,8 @@
 'use client'
 import { Venue, getArtistById } from '@/lib/data'
 import Link from 'next/link'
-import { MapPin, ExternalLink, ArrowLeft, Calendar, Heart } from 'lucide-react'
+import { MapPin, ExternalLink, ArrowLeft, Heart } from 'lucide-react'
 import NavBar from '@/components/NavBar'
-import { PlayerProvider } from '@/lib/player-context'
 import { useLikes } from '@/lib/useLikes'
 
 function formatDate(iso: string) {
@@ -11,7 +10,7 @@ function formatDate(iso: string) {
 }
 
 const TYPE_LABELS: Record<string, string> = {
-  salle: 'Salle de spectacle', bar: 'Bar concert', festival: 'Festival', squat: 'Friche / Squat',
+  salle: 'SALLE DE SPECTACLE', bar: 'BAR CONCERT', festival: 'FESTIVAL', squat: 'FRICHE / SQUAT',
 }
 
 function VenueContent({ venue }: { venue: Venue }) {
@@ -19,65 +18,74 @@ function VenueContent({ venue }: { venue: Venue }) {
   const { isLiked, toggle } = useLikes()
   return (
     <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 80 }}>
-      <div style={{ height: 220, background: 'var(--bg-2)', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, rgba(0,232,150,0.1) 0%, rgba(139,111,245,0.05) 100%)' }} />
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)', backgroundSize: '40px 40px', opacity: 0.5 }} />
-        {venue.photo_url
-          ? <img src={venue.photo_url} alt={venue.name} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} />
-          : <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <img src="/logo.svg" alt="" style={{ width: 64, height: 64, objectFit: 'contain', opacity: 0.25 }} />
-            </div>
-        }
-        <Link href="/" style={{ position: 'absolute', top: 14, left: 14, width: 32, height: 32, borderRadius: 6, background: 'rgba(8,10,15,0.8)', backdropFilter: 'blur(8px)', border: '1px solid var(--border-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--txt)', textDecoration: 'none' }}>
-          <ArrowLeft size={15} strokeWidth={1.5} />
+      <div style={{ borderBottom: '2px solid var(--txt)', position: 'relative', padding: '20px 24px 24px' }}>
+        <Link href="/" style={{
+          width: 36, height: 36, border: '2px solid var(--txt)', background: 'transparent',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--txt)',
+          textDecoration: 'none', marginBottom: 20,
+        }}>
+          <ArrowLeft size={16} strokeWidth={2} />
         </Link>
-        <div style={{ position: 'absolute', top: 14, right: 14, background: 'rgba(8,10,15,0.8)', backdropFilter: 'blur(8px)', border: '1px solid rgba(0,232,150,0.3)', borderRadius: 4, padding: '4px 10px', fontSize: 9, color: 'var(--green)', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-          {TYPE_LABELS[venue.type]}
+
+        <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', color: 'var(--txt-3)', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 6 }}>
+          // {TYPE_LABELS[venue.type]}
+        </div>
+        <h1 style={{ fontSize: 48, fontFamily: 'var(--font-display)', color: 'var(--txt)', margin: 0, letterSpacing: '0.03em', lineHeight: 0.95 }}>
+          {venue.name.toUpperCase()}
+        </h1>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 14, fontSize: 11, color: 'var(--txt-2)', fontFamily: 'var(--font-mono)' }}>
+          <MapPin size={12} color="var(--txt)" strokeWidth={1.5} />{venue.address}, {venue.neighborhood}
+        </div>
+
+        <div style={{ marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {venue.genres.map(g => (
+            <span key={g} style={{ fontSize: 9, padding: '3px 8px', border: '1px solid var(--txt)', color: 'var(--txt)', fontFamily: 'var(--font-mono)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>{g}</span>
+          ))}
         </div>
       </div>
 
-      <div style={{ padding: '20px 20px 0' }}>
-        <h1 style={{ fontSize: 32, fontWeight: 900, color: 'var(--txt)', margin: 0, letterSpacing: '-0.03em', lineHeight: 1 }}>{venue.name}</h1>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 10, fontSize: 11, color: 'var(--txt-2)' }}>
-          <MapPin size={11} color="var(--green)" strokeWidth={1.5} />{venue.address}, {venue.neighborhood}
-        </div>
-        <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-          {venue.genres.map(g => (
-            <span key={g} style={{ fontSize: 9, padding: '3px 8px', borderRadius: 4, background: 'rgba(0,232,150,0.08)', border: '1px solid rgba(0,232,150,0.2)', color: 'var(--green)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{g}</span>
-          ))}
-        </div>
-        <p style={{ fontSize: 13, color: 'var(--txt-2)', lineHeight: 1.7, marginTop: 16, borderLeft: '2px solid var(--border-2)', paddingLeft: 12 }}>{venue.description}</p>
+      <div style={{ padding: '24px' }}>
+        <p style={{ fontSize: 13, color: 'var(--txt-2)', lineHeight: 1.8, paddingLeft: 14, borderLeft: '3px solid var(--txt)', fontFamily: 'var(--font-mono)' }}>
+          {venue.description}
+        </p>
+
         {venue.website && (
-          <a href={venue.website} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 12, fontSize: 11, color: 'var(--purple-3)', textDecoration: 'none', fontWeight: 600 }}>
-            <ExternalLink size={11} strokeWidth={1.5} />{venue.website.replace('https://', '')}
+          <a href={venue.website} target="_blank" rel="noreferrer" style={{
+            display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 16,
+            fontSize: 10, color: 'var(--txt)', textDecoration: 'none', fontFamily: 'var(--font-mono)',
+            letterSpacing: '0.05em', border: '2px solid var(--txt)', padding: '8px 14px',
+          }}>
+            <ExternalLink size={12} strokeWidth={1.5} />{venue.website.replace('https://', '').toUpperCase()}
           </a>
         )}
 
         {venue.upcoming_shows.length > 0 && (
-          <div style={{ marginTop: 28 }}>
-            <div style={{ fontSize: 9, color: 'var(--txt-3)', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Calendar size={10} strokeWidth={2} /> Prochaines dates
+          <div style={{ marginTop: 32 }}>
+            <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', color: 'var(--txt-3)', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
+              // PROCHAINES DATES
             </div>
             {venue.upcoming_shows.map(show => (
-              <div key={show.id} style={{ marginBottom: 8 }}>
+              <div key={show.id} style={{ marginBottom: 10 }}>
                 <Link href={`/artist/${show.artist_id}`} style={{ textDecoration: 'none', display: 'block' }}>
-                  <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '12px 14px', background: 'var(--bg-2)', borderRadius: 8, border: '1px solid var(--border)' }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 8, flexShrink: 0, background: 'var(--bg-3)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 13, color: 'var(--purple-3)', letterSpacing: '-0.02em', overflow: 'hidden' }}>
-                      {show.artist_photo ? <img src={show.artist_photo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : show.artist_name.slice(0, 2)}
+                  <div style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '14px 16px', border: '2px solid var(--txt)' }}>
+                    <div style={{
+                      width: 48, height: 48, flexShrink: 0, border: '2px solid var(--txt)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontFamily: 'var(--font-display)', fontSize: 15, color: 'var(--txt)', letterSpacing: '0.03em', overflow: 'hidden',
+                    }}>
+                      {show.artist_photo ? <img src={show.artist_photo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : show.artist_name.slice(0, 2).toUpperCase()}
                     </div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--txt)', letterSpacing: '-0.01em' }}>{show.artist_name}</div>
-                      {show.genre && <div style={{ fontSize: 9, color: 'var(--txt-3)', marginTop: 2, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{show.genre}</div>}
-                      <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--green)', marginTop: 4, letterSpacing: '-0.02em' }}>{formatDate(show.date)}</div>
+                      <div style={{ fontSize: 13, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--txt)' }}>{show.artist_name}</div>
+                      {show.genre && <div style={{ fontSize: 9, color: 'var(--txt-3)', marginTop: 2, textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: 'var(--font-mono)' }}>{show.genre}</div>}
+                      <div style={{ fontSize: 20, fontFamily: 'var(--font-display)', color: 'var(--txt)', marginTop: 6, letterSpacing: '0.03em' }}>{formatDate(show.date).toUpperCase()}</div>
                     </div>
                     <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(show.id) }} style={{
-                      width: 40, height: 40, borderRadius: 8, flexShrink: 0,
-                      background: isLiked(show.id) ? 'rgba(255,77,106,0.12)' : 'transparent',
-                      border: `1px solid ${isLiked(show.id) ? 'var(--red)' : 'var(--border)'}`,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      cursor: 'pointer', transition: 'all 0.15s',
+                      width: 40, height: 40, flexShrink: 0, background: isLiked(show.id) ? 'var(--txt)' : 'transparent',
+                      border: '2px solid var(--txt)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
                     }}>
-                      <Heart size={18} strokeWidth={2} color={isLiked(show.id) ? 'var(--red)' : 'var(--txt-3)'} fill={isLiked(show.id) ? 'var(--red)' : 'none'} />
+                      <Heart size={16} strokeWidth={2} color={isLiked(show.id) ? 'var(--bg)' : 'var(--txt)'} fill={isLiked(show.id) ? 'var(--bg)' : 'none'} />
                     </button>
                   </div>
                 </Link>
@@ -87,15 +95,21 @@ function VenueContent({ venue }: { venue: Venue }) {
         )}
 
         {affiliatedArtists.length > 0 && (
-          <div style={{ marginTop: 28, marginBottom: 20 }}>
-            <div style={{ fontSize: 9, color: 'var(--txt-3)', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Artistes affiliés</div>
+          <div style={{ marginTop: 32 }}>
+            <div style={{ fontSize: 9, fontFamily: 'var(--font-mono)', color: 'var(--txt-3)', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14 }}>
+              // ARTISTES AFFILIÉS
+            </div>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               {affiliatedArtists.map(a => a && (
-                <Link key={a.id} href={`/artist/${a.id}`} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: 68 }}>
-                  <div style={{ width: 56, height: 56, borderRadius: 10, background: 'var(--bg-2)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 900, color: 'var(--green)', letterSpacing: '-0.03em', overflow: 'hidden' }}>
+                <Link key={a.id} href={`/artist/${a.id}`} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, width: 74 }}>
+                  <div style={{
+                    width: 60, height: 60, border: '2px solid var(--txt)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 16, fontFamily: 'var(--font-display)', color: 'var(--txt)', letterSpacing: '0.04em', overflow: 'hidden',
+                  }}>
                     {a.photo_url ? <img src={a.photo_url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : a.name.slice(0, 2).toUpperCase()}
                   </div>
-                  <span style={{ fontSize: 10, color: 'var(--txt-2)', textAlign: 'center', width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500 }}>{a.name}</span>
+                  <span style={{ fontSize: 9, color: 'var(--txt-2)', textAlign: 'center', width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', letterSpacing: '0.03em' }}>{a.name.toUpperCase()}</span>
                 </Link>
               ))}
             </div>
@@ -108,11 +122,29 @@ function VenueContent({ venue }: { venue: Venue }) {
 
 export default function VenuePageClient({ venue }: { venue: Venue }) {
   return (
-    <PlayerProvider>
-      <div style={{ display: 'flex', height: '100dvh', background: 'var(--bg)', overflow: 'hidden' }}>
-        <NavBar />
-        <VenueContent venue={venue} />
+    <div style={{ display: 'flex', height: '100dvh', overflow: 'hidden' }}>
+      <NavBar />
+      <div style={{
+        flex: 1, overflow: 'hidden',
+        background: 'var(--bg)',
+        backgroundImage: 'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)',
+        backgroundSize: '28px 28px',
+        display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
+        padding: '32px 24px',
+      }}>
+        <div style={{ position: 'relative', width: '100%', maxWidth: 640, height: 'calc(100dvh - 64px)' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'var(--bg-1)', border: '2px solid var(--txt)', transform: 'translate(10px, 10px)', zIndex: 1 }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'var(--bg-1)', border: '2px solid var(--txt)', transform: 'translate(5px, 5px)', zIndex: 2 }} />
+          <div style={{
+            position: 'relative', zIndex: 3, height: '100%',
+            background: 'var(--bg-1)', border: '2px solid var(--txt)',
+            boxShadow: '0 12px 32px rgba(0,0,0,0.18)',
+            display: 'flex', flexDirection: 'column', overflow: 'hidden',
+          }}>
+            <VenueContent venue={venue} />
+          </div>
+        </div>
       </div>
-    </PlayerProvider>
+    </div>
   )
 }
