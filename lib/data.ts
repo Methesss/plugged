@@ -1384,7 +1384,7 @@ export const ARTISTS: Artist[] = [
     bio: "Le Vent du Nord, artiste folk du Ardèche, représente la scène locale avec une énergie brute et authentique.",
     photo_url: null, audio_preview_url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3',
     affiliated: [],
-    upcoming_shows: [],
+    upcoming_shows: [{ id: 's-bourneau-1', artist_id: 'artist-07-1', artist_name: 'Le Vent du Nord', venue_id: 'le-bourneau', venue_name: 'Le Bourneau', venue_city: 'Aubenas', date: '2026-10-14', genre: 'JAZZ' }],
     play_count: 1589, created_at: '2025-11-13',
   },
   {
@@ -1393,7 +1393,7 @@ export const ARTISTS: Artist[] = [
     bio: "Racine, artiste folk du Ardèche, représente la scène locale avec une énergie brute et authentique.",
     photo_url: null, audio_preview_url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3',
     affiliated: [],
-    upcoming_shows: [],
+    upcoming_shows: [{ id: 's-bourneau-2', artist_id: 'artist-07-2', artist_name: 'Racine', venue_id: 'le-bourneau', venue_name: 'Le Bourneau', venue_city: 'Aubenas', date: '2026-10-28', genre: 'R&B' }],
     play_count: 664, created_at: '2025-11-28',
   },
   {
@@ -2344,6 +2344,17 @@ export const ARTISTS: Artist[] = [
 ]
 
 export const VENUES: Venue[] = [
+  {
+    id: 'le-bourneau', name: 'Le Bourneau', address: 'Aubenas', city: 'Aubenas', neighborhood: 'Centre-ville',
+    lat: 44.6194, lng: 4.3917, type: 'salle', genres: ['jazz', 'r&b'],
+    description: "Le Bourneau, salle de concert au cœur d'Aubenas, met en lumière les artistes de la scène ardéchoise.",
+    photo_url: null,
+    upcoming_shows: [
+      { id: 's-bourneau-1', artist_id: 'artist-07-1', artist_name: 'Le Vent du Nord', venue_id: 'le-bourneau', venue_name: 'Le Bourneau', venue_city: 'Aubenas', date: '2026-10-14', genre: 'JAZZ' },
+      { id: 's-bourneau-2', artist_id: 'artist-07-2', artist_name: 'Racine', venue_id: 'le-bourneau', venue_name: 'Le Bourneau', venue_city: 'Aubenas', date: '2026-10-28', genre: 'R&B' },
+    ],
+    affiliated_artists: ['artist-07-1', 'artist-07-2'],
+  },
   {
     id: 'maroquinerie', name: 'La Maroquinerie', address: '23 Rue Boyer', city: 'Paris', neighborhood: '20ème arrondissement',
     lat: 48.8676, lng: 2.3925, type: 'salle', genres: ['hip-hop', 'rock', 'indé', 'électro', 'folk'],

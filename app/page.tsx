@@ -49,10 +49,11 @@ function App() {
 
   const handleRandomClick = useCallback(() => {
     setActiveVenue(null)
-    const pool = TERRITORIES.filter(t => t.id !== activeTerritory)
-    const list = pool.length ? pool : TERRITORIES
+    const currentCode = activeTerritory?.replace('dept-', '')
+    const pool = DEPARTMENTS.filter(d => d.code !== currentCode)
+    const list = pool.length ? pool : DEPARTMENTS
     const pick = list[Math.floor(Math.random() * list.length)]
-    setActiveTerritory(pick.id)
+    setActiveTerritory(`dept-${pick.code}`)
   }, [activeTerritory])
 
   const panelOpen = !!activeTerritory

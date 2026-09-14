@@ -223,6 +223,17 @@ export default function Map({ venues, territories, activeTerritory, onTerritoryC
         }
       })
 
+      map.addLayer({
+        id: 'dept-active-outline',
+        type: 'line',
+        source: 'departements',
+        paint: {
+          'line-color': '#ffffff',
+          'line-width': ['case', ['boolean', ['feature-state', 'active'], false], 2.5, 0],
+          'line-opacity': ['case', ['boolean', ['feature-state', 'active'], false], 1, 0],
+        }
+      })
+
       let hoveredCode: string | null = null
 
       const isSelectable = (code: string) => {
